@@ -4,6 +4,7 @@ import itertools as it
 import pathlib
 import random
 import sys
+import time
 
 from PySide6.QtCore import QSize, Qt
 from PySide6.QtGui import QPixmap
@@ -39,12 +40,20 @@ JAHSSE_ROW = 11
 BONUS_VALUE = 35
 BOUNUS_THRESHOLD = 63
 
+ROLL_ANIMATION_DELAY = 0.2
 ROLL_MSG = {
     0: ". Roll the dice",
     1: ", first roll. ",
     2: ", second roll. ",
     3: ". third and last roll. "
 }
+
+APP_BASEDIR = pathlib.Path(__file__).parent
+IMG_DIR_NAME = APP_BASEDIR / 'img'
+HI_SCORE_FILENAME =  APP_BASEDIR / "hi_scores.csv"
+MAX_NAMES_IN_HI_SCORES = 10
+
+hi_scores = HighScores(HI_SCORE_FILENAME, MAX_NAMES_IN_HI_SCORES)  # singleton
 
 
 class CalcScoreByChoice:
@@ -99,19 +108,15 @@ CALC_SCORE_BY_CHOICE = [
 ]
 
 
-APP_BASEDIR = pathlib.Path(__file__).parent
-IMG_DIR_NAME = APP_BASEDIR / 'img'
-HI_SCORE_FILENAME =  APP_BASEDIR / "hi_scores.csv"
-MAX_NAMES_IN_HI_SCORES = 10
-
-hi_scores = HighScores(HI_SCORE_FILENAME, MAX_NAMES_IN_HI_SCORES)  # singleton
-
-
 class MainWindow(QMainWindow, Ui_MainWindow):
     def __init__(self):
         super().__init__()
         random.seed()
         self.setupUi(self)
+        self.DICE_IMAGES = tuple(
+            QPixmap(IMG_DIR_NAME / f"{i}.png")
+            for i in range(7)
+        )
         self.b_dice = [
             getattr(self, f"dice_{d}") for d in range(5)
         ]
@@ -194,7 +199,7 @@ class MainWindow(QMainWindow, Ui_MainWindow):
 
     def clear_dice_value(self):
         for die in self.b_dice:
-            die.setIcon(QPixmap(IMG_DIR_NAME / "0.png"))
+            die.setIcon(self.DICE_IMAGES[0])
 
     def clear_dice_selection(self):
         for die in self.b_dice:
@@ -205,11 +210,10 @@ class MainWindow(QMainWindow, Ui_MainWindow):
             die.setChecked(not die.isChecked())
 
     def roll_dice(self):
-        for i, die in enumerate(self.b_dice):  # draw the new dice
-            if not die.isChecked():
+        for i, b_die in enumerate(self.b_dice):  # draw the new dice
+            if not b_die.isChecked():
                 self.dice_value[i] = val = random.randint(1, 6)
-                # die.setText(str(val))
-                die.setIcon(QPixmap(IMG_DIR_NAME / f"{val}.png"))
+                b_die.setIcon(self.DICE_IMAGES[val])
 
         if self.current_roll == 0:
             self.board.setEnabled(True)
@@ -218,6 +222,8 @@ class MainWindow(QMainWindow, Ui_MainWindow):
             self.b_invert_dice.setEnabled(True)
         self.current_roll += 1
         if self.current_roll == MAX_ROLLS:
+            self.b_clear_dice.setDisabled(True)
+            self.b_invert_dice.setDisabled(True)
             self.b_roll_dice.setDisabled(True)  # no more draws, you must choose a combination
 
         self.status_bar.showMessage(
