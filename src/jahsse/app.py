@@ -23,7 +23,7 @@ from highscores import HighScores
 MAX_PLAYERS = 4
 NUM_DICE = 5
 NUM_STEPS = 13  # numbmer of choices to make in a game, per player
-NUM_DRAWS = 3  # number of times each player can draw the dice for each step
+MAX_ROLLS = 3  # number of times each player can draw the dice for each step
 
 # Main board
 LOWER_HALF_ROW = 6
@@ -39,11 +39,11 @@ JAHSSE_ROW = 11
 BONUS_VALUE = 35
 BOUNUS_THRESHOLD = 63
 
-DRAW_MSG = {
+ROLL_MSG = {
     0: ". Roll the dice",
-    1: ", first draw. ",
-    2: ", second draw. ",
-    3: ". third and last draw. "
+    1: ", first roll. ",
+    2: ", second roll. ",
+    3: ". third and last roll. "
 }
 
 
@@ -156,7 +156,6 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         self.next_player = it.cycle(range(num_players))
         self.current_player = 0
         self.current_step = 0
-        self.current_draw = 0
         self.dice_value = [0, 0, 0, 0, 0]
         self.clear_board(self.board)
         self.clear_board(self.score_board)
@@ -167,7 +166,7 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         self.select_deselect_col(self.current_player, sel=False)
         self.current_player = next(self.next_player)
         self.select_deselect_col(self.current_player, sel=True, empty_ones=True)
-        self.current_draw = 0
+        self.current_roll = 0
         self.board.setDisabled(True)
         self.clear_dice_value()
         self.clear_dice_selection()
@@ -176,7 +175,7 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         self.b_invert_dice.setDisabled(True)
         self.b_roll_dice.setEnabled(True)
         self.status_msg = f"Player {str(self.current_player+1)}"
-        self.status_bar.showMessage(self.status_msg+DRAW_MSG[self.current_draw])
+        self.status_bar.showMessage(self.status_msg+ROLL_MSG[self.current_roll])
 
     def select_deselect_col(self, col:int, sel: bool, empty_ones: bool=False):
         for row in range(NUM_STEPS):
@@ -212,17 +211,17 @@ class MainWindow(QMainWindow, Ui_MainWindow):
                 # die.setText(str(val))
                 die.setIcon(QPixmap(IMG_DIR_NAME / f"{val}.png"))
 
-        if self.current_draw == 0:
+        if self.current_roll == 0:
             self.board.setEnabled(True)
             self.enable_dice()
             self.b_clear_dice.setEnabled(True)
             self.b_invert_dice.setEnabled(True)
-        self.current_draw += 1
-        if self.current_draw == NUM_DRAWS:
+        self.current_roll += 1
+        if self.current_roll == MAX_ROLLS:
             self.b_roll_dice.setDisabled(True)  # no more draws, you must choose a combination
 
         self.status_bar.showMessage(
-            self.status_msg+DRAW_MSG[self.current_draw]+f"Sum of dice = {sum(self.dice_value)}"
+            self.status_msg+ROLL_MSG[self.current_roll]+f"Sum of dice = {sum(self.dice_value)}"
         )
 
     @staticmethod
