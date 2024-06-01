@@ -188,7 +188,7 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         QMessageBox.information(
             self,
             "Jahsse Hall of fame",
-            'Score\tNames\n\n'+'\n'.join(f"{score}\t{winners}          " for score, winners in hi_scores.scores())
+            '\n'.join(f"{score:3d}\t{winners}         " for score, winners in hi_scores.scores())
         )
 
     def select_deselect_col(self, col:int, sel: bool, empty_ones: bool=False):

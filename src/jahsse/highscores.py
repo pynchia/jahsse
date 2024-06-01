@@ -23,19 +23,19 @@ class HighScores:
 
     def load_hi_scores(self):
         with open(self.pathname, newline='') as f:
-            reader = csv.reader(f)
-            for score, *names in it.islice(reader, self.max_size):
-                self.hi_scores.append([int(score), *names])
+            reader = csv.reader(f, delimiter=';')
+            for score, names in it.islice(reader, self.max_size):
+                self.hi_scores.append([int(score), names])
 
     def write_hi_scores(self):
         with open(self.pathname, 'w', newline='') as f:
-            writer = csv.writer(f)
+            writer = csv.writer(f, delimiter=';')
             writer.writerows(self.hi_scores[:self.max_size])
 
     def add_score_if_necessary(self, score: int, names: list[str]):
-        lowest_score, *_ = self.hi_scores[-1]
+        lowest_score, _ = self.hi_scores[-1]
         if score > lowest_score:
-            self.hi_scores[-1] = [score, *names]
+            self.hi_scores[-1] = [score, ', '.join(names)]
             self.hi_scores.sort(reverse=True)
             self.write_hi_scores()
 
