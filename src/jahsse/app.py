@@ -1,6 +1,7 @@
 # Only needed for access to command line arguments
 import collections as co
 import itertools as it
+import pathlib
 import random
 import sys
 
@@ -9,11 +10,14 @@ from PySide6.QtGui import QPixmap
 from PySide6.QtWidgets import (
     QApplication,
     QHeaderView,
+    QInputDialog,
     QMainWindow,
     QTableWidget,
     QTableWidgetItem,
 )
+
 from mainwindow import Ui_MainWindow
+from highscores import HighScores
 
 
 MAX_PLAYERS = 4
@@ -92,11 +96,16 @@ CALC_SCORE_BY_CHOICE = [
 ]
 
 
+HI_SCORE_FILENAME = pathlib.Path(__file__).parent / "hi_scores.csv"
+MAX_NAMES_IN_HI_SCORES = 10
+hi_scores = HighScores(HI_SCORE_FILENAME, MAX_NAMES_IN_HI_SCORES)  # singleton
+
+
 class MainWindow(QMainWindow, Ui_MainWindow):
     def __init__(self):
         super().__init__()
+        random.seed()
         self.setupUi(self)
-        self.status_bar = self.statusBar()
         self.b_dice = [
             getattr(self, f"dice_{d}") for d in range(5)
         ]
@@ -108,11 +117,9 @@ class MainWindow(QMainWindow, Ui_MainWindow):
                 """
             )
             die.setIconSize(QSize(70, 70))
-
         self.menu_new_game_players = [
             getattr(self, f"action_{p}_player") for p in range(1, 5)
         ]
-        random.seed()
         for np, a in enumerate(self.menu_new_game_players, start=1):
             a.triggered.connect(
                 lambda checked, np=np: self.new_game_of_n_players(num_players=np)
@@ -131,10 +138,10 @@ class MainWindow(QMainWindow, Ui_MainWindow):
                 self.score_board.item(row, col).setTextAlignment(
                     Qt.AlignmentFlag.AlignHCenter | Qt.AlignmentFlag.AlignVCenter
                 )
-
         self.b_clear_dice.clicked.connect(self.clear_dice_selection)
         self.b_invert_dice.clicked.connect(self.invert_dice_selection)
         self.b_roll_dice.clicked.connect(self.roll_dice)
+        self.status_bar = self.statusBar()
         self.new_game_of_n_players(1)
         self.show()
 
@@ -274,11 +281,22 @@ class MainWindow(QMainWindow, Ui_MainWindow):
             if self.current_step==NUM_STEPS:  # end of game
                 winners, score = self.determine_winners_and_score()
                 optional_plural = 's are Players' if len(winners)>1 else ' is Player'
+                winners_msg = f"the winner{optional_plural} {', '.join(map(lambda p: str(p+1), winners))}"
                 self.status_bar.showMessage(
-                    f"End of game, the winner{optional_plural} {', '.join(map(lambda p: str(p+1), winners))}."
-                    " Select new game"
+                    f"End of game, {winners_msg}"
                 )
-                # if it's a high score ask for name and add it
+                # Ask for names of winners
+                names = []
+                for p in winners:
+                    player_name, ok = QInputDialog.getText(self, winners_msg, f"Enter name of Player {p+1}:")
+                    if not ok:
+                        player_name = 'unknown'
+                    names.append(player_name.upper())
+                hi_scores.add_score_if_necessary(score, names)
+                # TODO show hall of fame
+                print("Hall of fame:")
+                for entry in hi_scores.scores():
+                    print(entry)
                 return
         self.set_stage_for_new_turn()
 
