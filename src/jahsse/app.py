@@ -13,6 +13,7 @@ from PySide6.QtWidgets import (
     QHeaderView,
     QInputDialog,
     QMainWindow,
+    QMessageBox,
     QTableWidget,
     QTableWidgetItem,
 )
@@ -135,6 +136,7 @@ class MainWindow(QMainWindow, Ui_MainWindow):
             a.triggered.connect(
                 lambda checked, np=np: self.new_game_of_n_players(num_players=np)
             )
+        self.action_high_scores.triggered.connect(self.show_high_scores)
         self.board.verticalHeader().sectionClicked.connect(self.pick_choice)
         self.board.horizontalHeader().setSectionResizeMode(QHeaderView.Fixed)
         for row in range(NUM_STEPS):
@@ -181,6 +183,13 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         self.b_roll_dice.setEnabled(True)
         self.status_msg = f"Player {str(self.current_player+1)}"
         self.status_bar.showMessage(self.status_msg+ROLL_MSG[self.current_roll])
+
+    def show_high_scores(self):
+        QMessageBox.information(
+            self,
+            "Jahsse Hall of fame",
+            'Score\tNames\n\n'+'\n'.join(f"{score}\t{winners}          " for score, winners in hi_scores.scores())
+        )
 
     def select_deselect_col(self, col:int, sel: bool, empty_ones: bool=False):
         for row in range(NUM_STEPS):
@@ -304,10 +313,6 @@ class MainWindow(QMainWindow, Ui_MainWindow):
                         player_name = 'unknown'
                     names.append(player_name.upper())
                 hi_scores.add_score_if_necessary(score, names)
-                # TODO show hall of fame
-                print("Hall of fame:")
-                for entry in hi_scores.scores():
-                    print(entry)
                 return
         self.set_stage_for_new_turn()
 
