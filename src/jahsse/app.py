@@ -62,8 +62,11 @@ class CalcScoreByChoice:
         cnt = co.Counter(dice)
         two_most_common = cnt.most_common(2)
         _, c1 = two_most_common[0]  # the most common number and its numerosity
-        _, c2 = two_most_common[1]  # the 2nd most common number and its numerosity
-        return 0 if c1+c2 < NUM_DICE else 25
+        try:
+            _, c2 = two_most_common[1]  # the 2nd most common number and its numerosity
+        except IndexError:  # all the dice have the same value, it's a full nevertheless
+            return 25
+        return 25 if c1 == 3 and c2 == 2 else 0
 
     @staticmethod
     def calc_flush(numerosity: int, score_val:int, dice: list[int]) -> int:
@@ -96,8 +99,11 @@ CALC_SCORE_BY_CHOICE = [
 ]
 
 
-HI_SCORE_FILENAME = pathlib.Path(__file__).parent / "hi_scores.csv"
+APP_BASEDIR = pathlib.Path(__file__).parent
+IMG_DIR_NAME = APP_BASEDIR / 'img'
+HI_SCORE_FILENAME =  APP_BASEDIR / "hi_scores.csv"
 MAX_NAMES_IN_HI_SCORES = 10
+
 hi_scores = HighScores(HI_SCORE_FILENAME, MAX_NAMES_IN_HI_SCORES)  # singleton
 
 
@@ -189,7 +195,7 @@ class MainWindow(QMainWindow, Ui_MainWindow):
 
     def clear_dice_value(self):
         for die in self.b_dice:
-            die.setIcon(QPixmap(f"img/0.png"))
+            die.setIcon(QPixmap(IMG_DIR_NAME / "0.png"))
 
     def clear_dice_selection(self):
         for die in self.b_dice:
@@ -204,7 +210,7 @@ class MainWindow(QMainWindow, Ui_MainWindow):
             if not die.isChecked():
                 self.dice_value[i] = val = random.randint(1, 6)
                 # die.setText(str(val))
-                die.setIcon(QPixmap(f"img/{val}.png"))
+                die.setIcon(QPixmap(IMG_DIR_NAME / f"{val}.png"))
 
         if self.current_draw == 0:
             self.board.setEnabled(True)
