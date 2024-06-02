@@ -5,6 +5,7 @@ import pathlib
 import random
 import sys
 import time
+from typing import Callable
 
 from PySide6.QtCore import QSize, Qt
 from PySide6.QtGui import QPixmap
@@ -164,6 +165,7 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         self.current_player = 0
         self.current_step = 0
         self.dice_value = [0, 0, 0, 0, 0]
+        self.bonus_achieved = [False]*num_players
         self.clear_board(self.board)
         self.clear_board(self.score_board)
 
@@ -246,23 +248,36 @@ class MainWindow(QMainWindow, Ui_MainWindow):
                 board.item(row, col).setText("")
 
     @staticmethod
-    def calc_sum_within_col(board: QTableWidget, start_row: int, end_row:int, col: int) -> int:
+    def calc_sum_within_col(
+        board: QTableWidget,
+        start_row: int,
+        end_row:int,
+        col: int,
+        failed_row_callback: Callable[[int, str], int] = None
+    ) -> int:
         """Sum all values in the given col of the given board
-           within the given range
+           within the given range or rows
 
         Args:
             board (QTableWidget): the board widget
             start_row (int): initial row
             end_row (int): upper limit (excluded, as in range)
             col (int): the column
+            failed_row_callback (Callable): called when the value is not an int, passing it the row
+                and the content of the cell. It must return a value for the cell.
+                If not callback is specified the cell value is counted as zero
 
         Returns:
-            int: the sum of such elements
+            int: the sum of such cell values
         """
-        tot = sum(
-            int(val) if (val:=board.item(row, col).text()) else 0
-            for row in range(start_row, end_row)
-        )
+        tot = 0
+        for row in range(start_row, end_row):
+            cell_content = board.item(row, col).text()
+            try:
+                val = int(cell_content)
+            except ValueError:
+                val = failed_row_callback(row, cell_content) if failed_row_callback is not None else 0
+            tot += val
         return tot
 
     def determine_winners_and_score(self) -> tuple[list[int], int]:
@@ -289,7 +304,15 @@ class MainWindow(QMainWindow, Ui_MainWindow):
             upper_total = self.calc_sum_within_col(self.board, 0, 6, self.current_player)
             self.score_board.item(UPPER_TOTAL_ROW, self.current_player).setText(str(upper_total))
             if upper_total >= BOUNUS_THRESHOLD:
-                self.score_board.item(BONUS_ROW, self.current_player).setText(str(BONUS_VALUE))
+                if not self.bonus_achieved[self.current_player]:
+                    self.bonus_achieved[self.current_player] = True
+                    self.score_board.item(BONUS_ROW, self.current_player).setText(str(BONUS_VALUE))
+            else:
+                target_estimate = self.calc_sum_within_col(
+                    self.board, 0, 6, self.current_player, (lambda row, _: (row+1)*3)
+                )
+                target_msg = f"[{(target_estimate - BOUNUS_THRESHOLD):+d}]"
+                self.score_board.item(BONUS_ROW, self.current_player).setText(target_msg)
         else:
             lower_total = self.calc_sum_within_col(self.board, LOWER_HALF_ROW, NUM_STEPS, self.current_player)
             self.score_board.item(LOWER_TOTAL_ROW, self.current_player).setText(str(lower_total))
