@@ -329,14 +329,15 @@ class MainWindow(QMainWindow, Ui_MainWindow):
                 self.status_bar.showMessage(
                     f"End of game, {winners_msg}"
                 )
-                # Ask for names of winners
-                names = []
-                for p in winners:
-                    player_name, ok = QInputDialog.getText(self, winners_msg, f"Enter name of Player {p+1}:")
-                    if not ok:
-                        player_name = 'unknown'
-                    names.append(player_name.upper())
-                hi_scores.add_score_if_necessary(score, names)
+                if score > hi_scores.lowest_score:
+                    # Ask for names of winners
+                    names = []
+                    for p in winners:
+                        player_name, ok = QInputDialog.getText(self, winners_msg, f"Enter name of Player {p+1}:")
+                        if not ok:
+                            player_name = 'unknown'
+                        names.append(player_name.upper())
+                    hi_scores.add_score_if_necessary(score, names)
                 return
         self.set_stage_for_new_turn()
 

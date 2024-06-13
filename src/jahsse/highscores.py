@@ -33,11 +33,14 @@ class HighScores:
             writer.writerows(self.hi_scores[:self.max_size])
 
     def add_score_if_necessary(self, score: int, names: list[str]):
-        lowest_score, _ = self.hi_scores[-1]
-        if score > lowest_score:
+        if score > self.lowest_score:
             self.hi_scores[-1] = [score, ', '.join(names)]
             self.hi_scores.sort(reverse=True)
             self.write_hi_scores()
 
     def scores(self):
         yield from self.hi_scores
+
+    @property
+    def lowest_score(self) -> int:
+        return self.hi_scores[-1][0]
