@@ -172,7 +172,8 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         self.set_stage_for_new_turn()
 
     def set_stage_for_new_turn(self):
-        self.select_deselect_col(self.current_player, sel=False)
+        for col in range(MAX_PLAYERS):
+            self.select_deselect_col(col, sel=False)
         self.current_player = next(self.next_player)
         self.select_deselect_col(self.current_player, sel=True, empty_ones=True)
         self.current_roll = 0
