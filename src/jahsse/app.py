@@ -293,10 +293,10 @@ class MainWindow(QMainWindow, Ui_MainWindow):
     def pick_choice(self, row: int):
         if self.board.item(row, self.current_player).text():  # row has been chosen already
             return
-        if self.board.item(JAHSSE_ROW, self.current_player).text():  # JAHSSE had been done already
+        if self.board.item(JAHSSE_ROW, self.current_player).text() == "50":  # Jahsse had been done already
             if CalcScoreByChoice.calc_score_equals(5, self.dice_value) \
                and not self.score_board.item(EXTRA_BONUS_ROW, self.current_player).text():
-                # it is the second JAHSSE, so add an extra bonus
+                # it is the second Jahsse, so add an extra bonus
                 self.score_board.item(EXTRA_BONUS_ROW, self.current_player).setText("100")
 
         score = CALC_SCORE_BY_CHOICE[row](self.dice_value)
