@@ -6,6 +6,16 @@ NOTE: this project was created as a training exercise only.
 
 This application is not for profit: its use and distribution must be free, without any charges/costs for anyone.
 
+
+## Development
+
+Design the UI:
+    `pyside6-designer mainwindow.ui`
+
+Compile the UI into python code:
+    `pyside6-uic mainwindow.ui -o mainwindow.py`
+
+
 ## Installation
 
 TODO
