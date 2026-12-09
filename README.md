@@ -18,11 +18,11 @@ Compile the UI into python code:
 
 ## Installation
 
-TODO
+`uv sync`
 
 ## Usage
 
-TODO
+`uv run src/jahsse/app.py`
 
 ## Support
 
